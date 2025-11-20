@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Controle Financeiro Pessoal{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Resumo Mensal: {{ month_name }}</h2>
+
+<div class="row mb-4">
+    <!-- Card Receitas -->
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Total de Receitas</div>
+            <div class="card-body">
+                <h3 class="card-title">R$ {{ "{:,.2f}".format(total_income).replace(",", "X").replace(".", ",").replace("X", ".") }}</h3>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Card Despesas -->
+    <div class="col-md-4">
+        <div class="card text-white bg-danger mb-3">
+            <div class="card-header">Total de Despesas</div>
+            <div class="card-body">
+                <h3 class="card-title">R$ {{ "{:,.2f}".format(total_expense).replace(",", "X").replace(".", ",").replace("X", ".") }}</h3>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Card Saldo -->
+    <div class="col-md-4">
+        {% set balance_class = 'success' if monthly_balance >= 0 else 'warning' %}
+        <div class="card text-white bg-{{ balance_class }} mb-3">
+            <div class="card-header">Saldo Final</div>
+            <div class="card-body">
+                <h3 class="card-title">R$ {{ "{:,.2f}".format(monthly_balance).replace(",", "X").replace(".", ",").replace("X", ".") }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Botões de Ação -->
+    <div class="col-md-12">
+        <a href="{{ url_for('add_transaction', type='income') }}" class="btn btn-success me-2">
+            <i class="fas fa-plus"></i> Adicionar Receita
+        </a>
+        <a href="{{ url_for('add_transaction', type='expense') }}" class="btn btn-danger">
+            <i class="fas fa-minus"></i> Adicionar Despesa
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Resumo de Gastos por Categoria -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Despesas por Categoria (Mês)</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for category_name, total_amount in expense_by_category %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ category_name }}
+                    <span class="badge bg-secondary rounded-pill">R$ {{ "{:,.2f}".format(total_amount).replace(",", "X").replace(".", ",").replace("X", ".") }}</span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-center text-muted">Nenhuma despesa registrada neste mês.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Espaço para futuras funcionalidades ou gráficos -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Visão Geral</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text text-muted">Aqui você pode adicionar gráficos ou outras informações relevantes no futuro.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
